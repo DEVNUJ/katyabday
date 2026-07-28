@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Our Birthday Girl // A Little Book of Us</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Nunito+Sans:wght@300;600;800&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+    /* ============ TOKENS ============ */
+    :root{
+        --paper:#fef8f0;
+        --ink:#3a2e2a;
+        --gold:#c9a227;
+        --raspberry:#ad1457;
+        --marigold:#b7791f;
+        --teal:#1f7a6c;
+        --plum:#6a3fa0;
+        --coral:#c1502f;
+    }
+
+    *{box-sizing:border-box;}
+    body{
+        background:var(--paper);
+        color:var(--ink);
+        font-family:'Nunito Sans', sans-serif;
+        margin:0;
+        overflow-x:hidden;
+    }
+    h1,h2,.serif{font-family:'Fraunces', serif;}
+    .script{font-family:'Caveat', cursive;}
+
+    /* subtle paper grain */
+    .texture{
+        position:fixed; inset:0;
+        background-image:url("https://www.transparenttextures.com/patterns/cream-paper.png");
+        opacity:.5; pointer-events:none; z-index:9998;
+    }
+
+    /* ============ CONFETTI ============ */
+    .confetti-field{position:absolute; inset:0; overflow:hidden; pointer-events:none;}
+    .confetti{
+        position:absolute; top:-10%;
+        width:10px; height:14px;
+        opacity:.85;
+        animation:fall linear infinite;
+        border-radius:2px;
+    }
+    @keyframes fall{
+        0%{transform:translateY(0) rotate(0deg);}
+        100%{transform:translateY(115vh) rotate(360deg);}
+    }
+
+    /* ============ HERO ============ */
+    .hero{
+        min-height:100vh;
+        display:flex; flex-direction:column; align-items:center; justify-content:center;
+        text-align:center; position:relative; padding:2rem;
+        background:radial-gradient(circle at 50% 20%, #fff7ea 0%, var(--paper) 65%);
+    }
+    .hero-title{
+        font-size:3.2rem; line-height:1.02; color:var(--ink);
+        font-weight:600;
+    }
+    @media(min-width:768px){.hero-title{font-size:6.5rem;}}
+    .hero-sub{
+        font-size:1.8rem; color:var(--raspberry); transform:rotate(-2deg);
+        margin-top:.5rem;
+    }
+    @media(min-width:768px){.hero-sub{font-size:2.4rem;}}
+
+    .balloon{position:absolute; animation:bob 6s ease-in-out infinite;}
+    @keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg);}50%{transform:translateY(-22px) rotate(3deg);}}
+
+    /* ============ CAKE PROGRESS WIDGET (fixed) ============ */
+    .cake-widget{
+        position:fixed; bottom:18px; right:18px; z-index:10000;
+        background:rgba(255,255,255,.85); backdrop-filter:blur(8px);
+        border-radius:20px; padding:10px 16px 6px;
+        box-shadow:0 10px 30px rgba(0,0,0,.15);
+        display:flex; flex-direction:column; align-items:center;
+        transition:transform .3s ease;
+    }
+    .cake-widget .script{font-size:1rem; color:var(--ink); opacity:.7; margin-bottom:2px;}
+    .flames{display:flex; gap:6px; margin-bottom:4px;}
+    .flame{
+        width:8px; height:14px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+        background:#d8d0c8; transition:all .5s ease; transform-origin:bottom center;
+    }
+    .flame.lit{
+        background:radial-gradient(circle at 50% 30%, #fff3b0, var(--gold) 70%);
+        box-shadow:0 0 10px 3px rgba(201,162,39,.7);
+        animation:flicker 1.4s ease-in-out infinite;
+    }
+    @keyframes flicker{0%,100%{transform:scaleY(1) scaleX(1);}50%{transform:scaleY(1.15) scaleX(.9);}}
+    .cake-icon{font-size:1.6rem; line-height:1;}
+
+    /* ============ STACK MECHANICS ============ */
+    .card-container{position:relative; width:100%;}
+    .card{
+        position:sticky; top:0; height:100vh; width:100%;
+        display:flex; align-items:center; justify-content:center;
+        overflow:hidden;
+        transform:translate3d(0,0,0); backface-visibility:hidden; perspective:1000px;
+    }
+    .card:nth-child(1){z-index:1;} .card:nth-child(2){z-index:2;}
+    .card:nth-child(3){z-index:3;} .card:nth-child(4){z-index:4;}
+    .card:nth-child(5){z-index:5;}
+
+    .layout-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+        max-width: 1300px;
+        max-height: 90vh;
+        width: 100%;
+        padding: 1.5rem;
+        position: relative;
+        transform-style: preserve-3d;
+    }
+
+    @media (min-width: 1024px) {
+        .layout-grid {
+            grid-template-columns: 1.1fr 0.9fr;
+            align-items: center;
+            gap: 3rem;
+        }
+    }
+
+    .eyebrow{
+        display:inline-flex; align-items:center; gap:8px;
+        font-weight:800; letter-spacing:.15em; text-transform:uppercase;
+        font-size:.8rem; opacity:.65; margin-bottom:.75rem;
+    }
+    .friend-name{font-size:2.6rem; margin:0 0 .25rem; color:#1a1a1a; transform:translateZ(50px);}
+    @media(min-width:768px){.friend-name{font-size:4rem;}}
+    .friend-tag{font-size:1.4rem; margin-bottom:1.25rem; transform:translateZ(40px);}
+    @media(min-width:768px){.friend-tag{font-size:1.7rem;}}
+
+    /* Note card trigger styles */
+    .note-card{
+        background:#fffefb;
+        border-radius:4px;
+        padding:1.75rem 2rem;
+        box-shadow:0 12px 30px rgba(0,0,0,.08);
+        transform:translateZ(30px) rotate(-.6deg);
+        position:relative;
+        border-top:5px solid currentColor;
+        cursor: pointer;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .note-card:hover {
+        transform: translateZ(45px) rotate(0deg) scale(1.01);
+        box-shadow: 0 16px 36px rgba(0,0,0,.12);
+    }
+    .note-card::after {
+        content: "Tap note to expand ✉️";
+        display: block;
+        font-family: 'Caveat', cursive;
+        font-size: 1.25rem;
+        color: var(--marigold);
+        margin-top: 0.75rem;
+        opacity: 0.85;
+        text-align: right;
+    }
+    .note-card::before{
+        content:"";
+        position:absolute; top:-12px; left:28px;
+        width:60px; height:24px;
+        background:rgba(255,255,255,.55);
+        backdrop-filter:blur(3px);
+        transform:rotate(-4deg);
+        box-shadow:0 2px 6px rgba(0,0,0,.08);
+    }
+    .note-text{
+        font-size:1.15rem; 
+        line-height:1.75;
+        display: -webkit-box;
+        -webkit-line-clamp: 6;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    @media(min-width:768px){.note-text{font-size:1.25rem;}}
+    .note-signoff{font-family:'Caveat',cursive; font-size:1.6rem; margin-top:1rem; text-align:right;}
+
+    /* Polaroid photo */
+    .polaroid-wrap{
+        position:relative; transform:rotate(2deg) translateZ(20px);
+        transition:transform .4s ease; margin-top:1.5rem;
+    }
+    @media(min-width:1024px){.polaroid-wrap{margin-top:0;}}
+    .card:hover .polaroid-wrap{transform:rotate(0deg) scale(1.02) translateZ(40px);}
+    .polaroid{background:#fff; padding:14px 14px 54px 14px; box-shadow:0 20px 40px rgba(0,0,0,.2);}
+    .polaroid img{width:100%; height:320px; object-fit:cover; filter:contrast(108%) saturate(115%); display:block;}
+    @media(min-width:768px){.polaroid img{height:380px;}}
+    .polaroid-caption{font-family:'Caveat',cursive; font-size:1.3rem; text-align:center; margin-top:8px; color:#555;}
+    .tape{
+        position:absolute; top:-14px; left:50%; transform:translateX(-50%) rotate(-2deg);
+        width:120px; height:36px; background:rgba(255,255,255,.5); backdrop-filter:blur(4px);
+        z-index:20; box-shadow:0 2px 5px rgba(0,0,0,.1);
+    }
+
+    /* Card colors — 5 festive tones */
+    .bg-1{background:#f7dde3; color:var(--raspberry);}
+    .bg-2{background:#fbeec1; color:var(--marigold);}
+    .bg-3{background:#d9efe7; color:var(--teal);}
+    .bg-4{background:#e7ddf5; color:var(--plum);}
+    .bg-5{background:#fbe0d4; color:var(--coral);}
+
+    /* Finale */
+    .finale{
+        min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+        text-align:center; padding:3rem 1.5rem; background:var(--paper); position:relative; z-index:20;
+    }
+    .finale h2{font-size:2.6rem;}
+    @media(min-width:768px){.finale h2{font-size:4rem;}}
+
+    /* Mobile overrides */
+    @media(max-width:1024px){
+        .card{
+            position:relative; top:auto; height:auto; min-height:100vh;
+            display:block; padding:4rem 1.5rem; overflow:visible;
+            transform:none !important;
+        }
+        .layout-grid{grid-template-columns:1fr; gap:2rem; transform:none !important; padding:0; max-height:none;}
+        .friend-name{font-size:2.6rem; transform:none !important;}
+        .note-card{padding:1.4rem 1.5rem; transform:none !important;}
+        .polaroid img{height:260px;}
+        .polaroid-wrap{margin-top:2.5rem; transform:rotate(2deg);}
+        .card:hover .polaroid-wrap{transform:rotate(2deg);}
+        .cake-widget{transform:scale(.85); transform-origin:bottom right;}
+        .hero-title{font-size:3.6rem !important;}
+        .hero-sub{font-size:1.6rem !important;}
+    }
+
+    /* Custom Scrollbar for Postcard Modal */
+    #modal-text-container::-webkit-scrollbar {
+        width: 6px;
+    }
+    #modal-text-container::-webkit-scrollbar-track {
+        background: rgba(0, 0, 0, 0.05);
+        border-radius: 10px;
+    }
+    #modal-text-container::-webkit-scrollbar-thumb {
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 10px;
+    }
+</style>
+</head>
+<body>
+
+<div class="texture"></div>
+
+<!-- ============ CAKE PROGRESS WIDGET ============ -->
+<div class="cake-widget">
+    <span class="script">candles lit</span>
+    <div class="flames">
+        <div class="flame" data-flame="1"></div>
+        <div class="flame" data-flame="2"></div>
+        <div class="flame" data-flame="3"></div>
+        <div class="flame" data-flame="4"></div>
+        <div class="flame" data-flame="5"></div>
+    </div>
+    <div class="cake-icon">🎂</div>
+</div>
+
+<!-- Audio Player -->
+<div style="position:fixed; bottom:20px; left:20px; z-index:10000; background:#fff; padding:8px 14px; border-radius:50px; box-shadow:0 10px 30px rgba(0,0,0,.15); display:flex; align-items:center; gap:8px; max-width:80vw;">
+    <span class="script" style="font-size:1.1rem; white-space:nowrap;">play your fav song here! 🎵</span>
+    <audio controls style="height:28px; width:130px;">
+        <source src="song.mp3" type="audio/mpeg">
+    </audio>
+</div>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+    <div class="confetti-field" id="confettiField"></div>
+    <span style="position:absolute; top:8%; left:8%; font-size:2.5rem;" class="balloon">🎈</span>
+    <span style="position:absolute; top:14%; right:10%; font-size:3rem; animation-delay:1.2s;" class="balloon">🎈</span>
+    <span style="position:absolute; bottom:12%; left:14%; font-size:2rem; animation-delay:2s;" class="balloon">🎈</span>
+
+    <h1 class="hero-title">Happy Birthday,<br> KATYA!!</h1>
+    <p class="hero-sub script">five people, five memories, one very loved birthday girl</p>
+    <p class="text-sm md:text-base opacity-60 mt-6">scroll down to open your little book from your (amazing) friends &darr;</p>
+</section>
+
+<!-- ============ MEMORY CARDS ============ -->
+<div class="card-container">
+
+    <div class="card bg-1" data-candle="1">
+        <div class="layout-grid">
+            <div>
+                <span class="eyebrow">🕯️ Candle One</span>
+                <h2 class="friend-name">ESHA & KATYA</h2>
+                <div class="note-card" style="border-color:var(--raspberry)">
+                    <p class="note-text">Happy Birthday, KATYA!! 🤍
+
+I genuinely don’t even know where to begin because I could write pages about you.
+
+I’m so incredibly grateful that our paths crossed. You were actually one of the very first people I ever talked to after committing to iF&M, and I don’t think either of us knew back then how important we’d become in each other’s lives. When we got to Bath, you were the first person I reached out to, and somehow that turned into hours of hanging out in your flat, all our little adventures, countless ASE trips, our London trip, and of course, our endless coffee runs because I swear we can never say no to coffee. I don’t think I’ve met anyone who loves coffee as much as I do until I met you, and somehow every coffee date with you turns into one of my favorite memories.
+
+From being roommates in Stratford to somehow ending up as roommates again at F&M, I honestly couldn’t have asked for a better roommate or a better best friend.
+
+We’ve already made so many memories together—from Bath to London, Stratford, F&M, NYC, and all the random coffee dates in between. And I really hope this is just the beginning because I can’t wait for all the trips, cafes, and adventures we still have ahead of us.
+
+You are genuinely one of the kindest, warmest, and most thoughtful people I know. You have such a beautiful heart, and I feel so lucky to have someone like you in my life. I admire you in so many ways—you inspire me more than you probably realize, you always help keep me grounded, and you somehow manage to put up with me even though I know I can be annoying sometimes (thank you for that 😭).
+
+I really, really respect you, and I love you so much. Thank you for being the amazing person and friend that you are. I could honestly keep writing because there is so much more I want to say, but for now, I just hope this year brings you every bit of happiness, success, love, and peace that you deserve because nobody deserves it more than you.
+
+Happy Birthday, Katya. 🤍 Here’s to many more birthdays, more coffee dates, more spontaneous trips, more late-night conversations, and so many more memories together. I love you endlessly. ☕️🤍</p>
+                    <p class="note-signoff">— ESHA</p>
+                </div>
+            </div>
+            <div class="polaroid-wrap">
+                <div class="tape"></div>
+                <div class="polaroid">
+                    <img src="esha.jpeg" alt="[Friend Name #1] and the birthday girl">
+                    <p class="polaroid-caption">fiercely loyal, coffee-fueled best friend and travel partner who makes everywhere feel like home</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card bg-2" data-candle="2">
+        <div class="layout-grid">
+            <div>
+                <span class="eyebrow">🕯️ Candle Two</span>
+                <h2 class="friend-name">SK & KATYA</h2>
+                <div class="note-card" style="border-color:var(--marigold)">
+                    <p class="note-text">Happy birthday KATYA!!!<br><br>I hope you have the most amazing birthday, I wanted to tell you how incredibly grateful I am for you. You’ve always been there for me no matter what, and that means more to me than I could ever put into words. Ur one of the few people whose opinion I genuinely value because you’re always honest, and you somehow always know exactly what I need to hear. Your advice has helped me more times than you probably realize.<br><br>I honestly think ur one of the hardest working people I’ve ever met..Whenever you set your mind to something, you give it your all and always make it happen. I admire that so much about you, but what I admire even more is your heart. You’re always there for everyone around you, and anyone who knows you is lucky to have you.<br><br>Thank you for always reminding me that I deserve more than I think I do, for believing in me when I don’t believe in myself, and for constantly pushing me to be the best version of myself. I’ve learned so much from u not just as a friend, but as a person. I admire your strength, your resilience, your determination, and the way you care so deeply for every single person in your life.<br><br>Thank you for everything katya. I love you so much, and I hope this year brings you every bit of happiness, success, love and lots more that you deserve because no one deserves it more than you.</p>
+                    <p class="note-signoff">— SK</p>
+                </div>
+            </div>
+            <div class="polaroid-wrap">
+                <div class="tape"></div>
+                <div class="polaroid">
+                    <img src="SK.JPG" alt="[Friend Name #2] and the birthday girl">
+                    <p class="polaroid-caption">honest, deeply caring, and exceptionally driven friend whose strength and encouragement leave a lasting impact</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card bg-3" data-candle="3">
+        <div class="layout-grid">
+            <div>
+                <span class="eyebrow">🕯️ Candle Three</span>
+                <h2 class="friend-name">FARIN & KATYA</h2>
+                <div class="note-card" style="border-color:var(--teal)">
+                    <p class="note-text">HAPPY BIRTHDAY KATYA! I hope you have an amazing day filled with joy and laughter. I’m so glad we became good friends last semester and hope we can continue being so the next few years and further down the line as-well.  You’re already one of the most patient, reliable and fun people I know even though it has been only a semester since we met. I have no doubt you’ll successfully achieve whatever you want to do in life given your hard work and trust in God.
+
+Over the next year, I know you’ll keep radiating your positive energy to people around you like always and I also know that you’ll ace all three of your on campus jobs perfectly (all the best for those tho!) . You’re the best peer mentor any student could have and I can’t wait to see you flourish in that role. 
+
+I hope you enjoy and survive Strick’s class and get all the classes you want for spring semester (esp after what happened in fall haha). Just let me know if you absolutely need help with anything at all and I’ll try my best to help out. Can’t wait for all of us to get back on campus and start hanging out again (also beat Esha and Anuj in pool). P.S - Lets take more photos because this is the only pic Anuj could find…</p>
+                    <p class="note-signoff">— FARIN</p>
+                </div>
+            </div>
+            <div class="polaroid-wrap">
+                <div class="tape"></div>
+                <div class="polaroid">
+                    <img src="faru.PNG" alt="[Friend Name #3] and the birthday girl">
+                    <p class="polaroid-caption">a friend who I look upto and the most kind hearted person I have ever known</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card bg-4" data-candle="4">
+        <div class="layout-grid">
+            <div>
+                <span class="eyebrow">🕯️ Candle Four</span>
+                <h2 class="friend-name">RUHI & KATYA</h2>
+                <div class="note-card" style="border-color:var(--plum)">
+                    <p class="note-text">HAPPY BIRTHDAY KATYA ❤️❤️
+You know the first day i saw you I was truly mesmerized by how pretty you are. YOURE SERIOUSLY SO CUTEE. Thats js the surface of you. What’s inside you is wayyy prettier and even more beautiful. This makes you very special. 
+
+Thank you so much for always giving me good and honest advices whenever i came to you confused or overwhelmed. Im so grateful for ur patience and kindness. And I also want to thank you for not giving up on inviting me to church even though I canceled on you so many times. You always kept on asking me w/o making me feel bad once for not coming with you. The day i went with you was one of the most memorable days of my college life. Some of my favorite memories is also the gossip sessions I had in ur room. I miss those moments so much. 
+I am so thankful to have met someone like you. I hope this year brings you lots of happiness and blessings. 
+
+HAPPY BIRTHDAY AGAIN!! Can’t wait to make new memories w you. LOVE YOU SO MUCH!!</p>
+                    <p class="note-signoff">— RUHI</p>
+                </div>
+            </div>
+            <div class="polaroid-wrap">
+                <div class="tape"></div>
+                <div class="polaroid">
+                    <img src="ruhi.JPG" alt="[Friend Name #4] and the birthday girl">
+                    <p class="polaroid-caption">very patient and comforting person to be around. </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card bg-5" data-candle="5">
+        <div class="layout-grid">
+            <div>
+                <span class="eyebrow">🕯️ Candle Five</span>
+                <h2 class="friend-name">ANUJ & KATYA</h2>
+                <div class="note-card" style="border-color:var(--coral)">
+                    <p class="note-text">днем ​​рождения Katya!!! You are the most kindest person i ever know. You always assume the best in the people and have the most purest heart out of all the people I know. Super thankful that we got along last semester and also super thankful to you and esha for taking me with yll for pasta and all. I hope this year brings you all the positivity and sucess. It was an pleasure to take Calc class with you and hopefully we'll have more class together in the upcoming semesters. You are the most talented person i know like u absorb the academics so well while also being involved with dance, jic, and mafia. Gosh you are one hell of a player in mafia. "IM A GOOD PERSON" this stays in my head rentfree lmaoooooo. ok i do not know what else to yap. I just want to wish u a very happy birthday and hope you had amazing time with you family. Enjoy your special day! ahhh and ofc thank you for sending me links of job oppurtunities and conferences whenever u feel thay can benefit me. You are so motivating and the best friends one can ever have. Tata katya see you on campus and have a wonderful day.  </p>
+                    <p class="note-signoff">— ANUJ</p>
+                </div>
+            </div>
+            <div class="polaroid-wrap">
+                <div class="tape"></div>
+                <div class="polaroid">
+                    <img src="anuj.png" alt="[Friend Name #5] and the birthday girl">
+                    <p class="polaroid-caption">Friend with a beautiful heart and the person i would talk to whenever i have to talk. non judgmental and honestly the sweetest and kindest person i know.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ============ FINALE ============ -->
+<section class="finale">
+    <div style="font-size:3.5rem;">🎂🕯️🕯️🕯️🕯️🕯️</div>
+    <h2 class="serif mt-4">All five candles are lit.</h2>
+    <p class="script text-3xl md:text-4xl mt-4" style="color:var(--raspberry);">make a wish, Katya — we love you endlessly.</p>
+    <p class="text-sm opacity-50 mt-10">made with love by your favorite five 🎉</p>
+</section>
+
+<!-- ============ POSTCARD MODAL OVERLAY ============ -->
+<div id="postcard-modal" class="fixed inset-0 z-[10000] hidden flex items-center justify-center p-4 bg-black/60 backdrop-blur-md transition-opacity duration-300 opacity-0">
+    <div id="modal-backdrop" class="absolute inset-0"></div>
+
+    <div class="relative z-10 w-full max-w-4xl max-h-[90vh] bg-[#fdfbf7] rounded-sm shadow-2xl overflow-hidden border-8 border-white flex flex-col md:flex-row transform scale-95 transition-transform duration-300">
+        
+        <button id="close-postcard" class="absolute top-4 right-4 z-20 w-10 h-10 bg-black/10 hover:bg-black/20 rounded-full flex items-center justify-center text-2xl font-bold transition">
+            &times;
+        </button>
+
+        <!-- Left Side: Photo Frame -->
+        <div class="w-full md:w-1/2 bg-[#f2ebd9] p-6 flex items-center justify-center relative min-h-[250px] md:min-h-[420px]">
+            <div class="tape top-2 left-1/2 -translate-x-1/2"></div>
+            <div class="polaroid w-full max-w-sm shadow-xl bg-white p-3 pb-10 rotate-1">
+                <img id="modal-img" src="" alt="Memory Photo" class="w-full h-64 md:h-72 object-cover">
+                <p id="modal-caption" class="script text-center text-2xl mt-3 text-gray-700"></p>
+            </div>
+        </div>
+
+        <!-- Right Side: Full Text View -->
+        <div id="modal-text-container" class="w-full md:w-1/2 p-6 md:p-8 flex flex-col justify-start overflow-y-auto max-h-[50vh] md:max-h-[85vh] bg-[#fdfbf7] border-t-2 md:border-t-0 md:border-l-2 border-dashed border-gray-300">
+            <div class="mb-4 flex justify-between items-center border-b pb-2">
+                <span id="modal-eyebrow" class="font-bold tracking-widest text-xs opacity-60"></span>
+                <span class="script text-xl text-[#ad1457]">A Note for Katya</span>
+            </div>
+            <h2 id="modal-title" class="serif text-3xl md:text-4xl mb-2 text-[#1a1a1a]"></h2>
+            <p id="modal-tag" class="script text-xl text-gray-600 mb-4"></p>
+            <div id="modal-text" class="text-base md:text-lg leading-relaxed text-gray-800 space-y-4"></div>
+            <div id="modal-signoff" class="script text-2xl text-right mt-6 text-[#ad1457]"></div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // ---- confetti generator ----
+    const colors = ['#ad1457','#b7791f','#1f7a6c','#6a3fa0','#c1502f','#c9a227'];
+    const field = document.getElementById('confettiField');
+    for(let i=0;i<40;i++){
+        const c = document.createElement('div');
+        c.className='confetti';
+        c.style.left = Math.random()*100+'%';
+        c.style.background = colors[Math.floor(Math.random()*colors.length)];
+        c.style.animationDuration = (5+Math.random()*6)+'s';
+        c.style.animationDelay = (Math.random()*6)+'s';
+        c.style.width = (6+Math.random()*6)+'px';
+        c.style.height = (10+Math.random()*8)+'px';
+        field.appendChild(c);
+    }
+
+    // ---- candle lighting on scroll ----
+    const flames = document.querySelectorAll('.flame');
+    const cards = document.querySelectorAll('.card');
+    const observer = new IntersectionObserver((entries)=>{
+        entries.forEach(entry=>{
+            const n = parseInt(entry.target.getAttribute('data-candle'));
+            if(entry.isIntersecting){
+                for(let i=0;i<n;i++){
+                    flames[i].classList.add('lit');
+                }
+            }
+        });
+    }, {threshold:0.55});
+    cards.forEach(card=>observer.observe(card));
+
+    // ---- gentle 3D tilt on desktop ----
+    document.addEventListener('mousemove',(e)=>{
+        if(window.innerWidth>1024){
+            const x=(window.innerWidth/2-e.clientX)/50;
+            const y=(window.innerHeight/2-e.clientY)/50;
+            document.querySelectorAll('.layout-grid').forEach(el=>{
+                const rect=el.getBoundingClientRect();
+                if(rect.top<window.innerHeight && rect.bottom>0){
+                    el.style.transform=`rotateY(${x}deg) rotateX(${y}deg)`;
+                }
+            });
+        }
+    });
+
+    // ---- Postcard Modal Logic ----
+    const modal = document.getElementById('postcard-modal');
+    const modalBackdrop = document.getElementById('modal-backdrop');
+    const closeModalBtn = document.getElementById('close-postcard');
+
+    const modalImg = document.getElementById('modal-img');
+    const modalCaption = document.getElementById('modal-caption');
+    const modalEyebrow = document.getElementById('modal-eyebrow');
+    const modalTitle = document.getElementById('modal-title');
+    const modalTag = document.getElementById('modal-tag');
+    const modalText = document.getElementById('modal-text');
+    const modalSignoff = document.getElementById('modal-signoff');
+
+    document.querySelectorAll('.card').forEach(card => {
+        const noteCard = card.querySelector('.note-card');
+        if (!noteCard) return;
+
+        noteCard.addEventListener('click', () => {
+            const img = card.querySelector('.polaroid img')?.src || '';
+            const caption = card.querySelector('.polaroid-caption')?.innerText || '';
+            const eyebrow = card.querySelector('.eyebrow')?.innerText || '';
+            const name = card.querySelector('.friend-name')?.innerText || '';
+            const tag = card.querySelector('.friend-tag')?.innerText || '';
+            const textHTML = noteCard.querySelector('.note-text')?.innerHTML || '';
+            const signoff = noteCard.querySelector('.note-signoff')?.innerText || '';
+
+            modalImg.src = img;
+            modalCaption.innerText = caption;
+            modalEyebrow.innerText = eyebrow;
+            modalTitle.innerText = name;
+            modalTag.innerText = tag;
+            modalText.innerHTML = textHTML;
+            modalSignoff.innerText = signoff;
+
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modal.querySelector('.transform').classList.remove('scale-95');
+                modal.querySelector('.transform').classList.add('scale-100');
+            }, 10);
+        });
+    });
+
+    function closeModal() {
+        modal.classList.add('opacity-0');
+        modal.querySelector('.transform').classList.remove('scale-100');
+        modal.querySelector('.transform').classList.add('scale-95');
+        setTimeout(() => {
+            modal.classList.add('hidden');
+        }, 300);
+    }
+
+    closeModalBtn.addEventListener('click', closeModal);
+    modalBackdrop.addEventListener('click', closeModal);
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+            closeModal();
+        }
+    });
+</script>
+
+</body>
+</html>
